@@ -22,11 +22,17 @@ if CLIENT then
     local lastCursorState = false
     local function calcView()
         local pl = LocalPlayer()
+        -- Tick runs even if pl is nonexistent so make sure
+        -- we exist
+        if not IsValid(pl) then return end
+
         local now = CurTime()
         if now - lastCheck < updateCVar:GetFloat() then return end
         lastCheck = now
 
-        local weap = pl:GetActiveWeapon()
+        -- Extra check to make sure we have the GetActiveWeapon method
+        -- Only happens if pl is NULL, but do this just in case
+        local weap = pl.GetActiveWeapon and pl:GetActiveWeapon()
         local tool = getTool(pl)
         local equipped = IsValid(weap) and weap:GetClass() == "gmod_tool" and tool and tool:GetMode() == "ragdollmover"
         if not equipped then return end
